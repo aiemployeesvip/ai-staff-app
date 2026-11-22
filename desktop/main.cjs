@@ -20,6 +20,9 @@ const googleApi = require('./google-api.cjs');
 // In a packaged build the app runs its own backend (the obfuscated build/server.mjs) which also serves
 // the web UI, so there's no dev server. In development it points at Vite (:5173).
 const PACKAGED = app.isPackaged;
+// Windows groups taskbar buttons by this ID. Without it, running from source shows up as "Electron"
+// (with its logo) instead of joining the pinned AI Staff shortcut. Same ID as build.appId (installer).
+if (process.platform === 'win32') app.setAppUserModelId('vip.aiemployees.app');
 const PORT = Number(process.env.PORT || 8787);
 const APP_URL = process.env.DESKTOP_URL || (PACKAGED ? `http://localhost:${PORT}` : 'http://localhost:5173');
 const appOrigin = new URL(APP_URL).origin;
@@ -493,8 +496,10 @@ async function startPackaged() {
 }
 
 // Only one copy: clicking the launcher again just brings the open window to the front.
+// Exit code 3 tells scripts/start-app.mjs "another AI Staff window is open" (not a failed start).
 if (!app.requestSingleInstanceLock()) {
-  app.quit();
+  console.log('AI Staff is already open; bringing that window to the front.');
+  app.exit(3);
 } else {
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } });
   app.whenReady().then(() => (PACKAGED ? startPackaged() : createWindow()));

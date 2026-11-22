@@ -89,5 +89,19 @@ if (!(await isUp(5173))) { start('web', process.execPath, ['node_modules/vite/bi
 // 4. Desktop app, opened on My team
 console.log('Opening the desktop app…');
 env.DESKTOP_START = '#/member/zoe';
-const desktop = start('desktop', ELECTRON, [join(ROOT, 'desktop/main.cjs')]);
-desktop.on('exit', stopAll);
+// If the window quits within a few seconds without saying another copy is open (exit code 3), it didn't
+// really start. Seen on Windows when reopening right after closing: the last window's helper processes
+// are still finishing, so the new one hands off to them and exits quietly. Keep retrying for ~20 s.
+const openDesktop = (triesLeft) => {
+  const startedAt = Date.now();
+  const desktop = start('desktop', ELECTRON, [join(ROOT, 'desktop/main.cjs')]);
+  desktop.on('exit', (code, signal) => {
+    if (!stopping && triesLeft > 0 && code !== 3 && Date.now() - startedAt < 8000) {
+      console.log(`The desktop window closed right after opening (exit ${code ?? signal}); trying again…`);
+      setTimeout(() => openDesktop(triesLeft - 1), 3000);
+      return;
+    }
+    stopAll();
+  });
+};
+openDesktop(6);
