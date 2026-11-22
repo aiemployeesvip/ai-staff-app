@@ -6,7 +6,7 @@
 //                        It's the browser the AI posts and reads messages in; you sign in to your sites there.
 import { spawn, spawnSync } from 'node:child_process';
 import { connect } from 'node:net';
-import { existsSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -31,7 +31,13 @@ export async function startDatabase(log = console.log) {
   mkdirSync(dbPath, { recursive: true });
   mkdirSync(join(DATA_DIR, 'logs'), { recursive: true });
   // A MongoDB you installed yourself (Linux setup used ~/.local/opt).
-  const candidates = [process.env.MONGOD, join(homedir(), '.local/opt/mongodb-9.0.4/bin/mongod')].filter(Boolean);
+  // Also the copy the app downloaded on an earlier run: start it directly. Going back through
+  // mongodb-memory-server can re-download the whole archive (~600 MB) when a stale download lock is left
+  // behind (e.g. the app was closed while the database was starting).
+  const binDir = process.env.MONGOMS_DOWNLOAD_DIR || join(DATA_DIR, 'mongodb-binaries');
+  let downloaded = [];
+  try { downloaded = readdirSync(binDir).filter((f) => /^mongod-[^.]+(\.\d+)*(\.exe)?$/i.test(f) && (process.platform !== 'win32' || /\.exe$/i.test(f))).sort().reverse().map((f) => join(binDir, f)); } catch { /* none yet */ }
+  const candidates = [process.env.MONGOD, join(homedir(), '.local/opt/mongodb-9.0.4/bin/mongod'), ...downloaded].filter(Boolean);
   let mongod = candidates.find((p) => existsSync(p)) || (onPath('mongod') ? 'mongod' : null);
   if (mongod) {
     const p = spawn(mongod, ['--dbpath', dbPath, '--bind_ip', '127.0.0.1', '--port', '27017', '--logpath', join(DATA_DIR, 'logs', 'mongod.log')], { detached: true, stdio: 'ignore', windowsHide: true });
@@ -39,7 +45,7 @@ export async function startDatabase(log = console.log) {
     if (await waitFor(27017, 30)) return { ok: true, how: 'mongod' };
   }
   // None installed: the app downloads a private copy the first time (about 100 MB), then reuses it.
-  log('Setting up the database (first time only: downloading it, about 100 MB)…');
+  log('Setting up the database (first time only: downloading it, about 600 MB)…');
   try {
     const { MongoMemoryServer } = await import('mongodb-memory-server-core');
     process.env.MONGOMS_DOWNLOAD_DIR = process.env.MONGOMS_DOWNLOAD_DIR || join(DATA_DIR, 'mongodb-binaries');
