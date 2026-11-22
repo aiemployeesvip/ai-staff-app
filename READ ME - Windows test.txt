@@ -19,7 +19,7 @@ B) BUILD THE INSTALLER (.exe) once testing looks good:
 2. Double-click "Start AI Staff.bat".
    - First time: it installs Node.js and Google Chrome if they're missing (say Yes to any prompts),
      then downloads the app's parts (a few minutes). If it installed Node.js, run it again after.
-   - The first start also downloads the database (about 100 MB). After that it starts in seconds.
+   - The first start also downloads the database (about 600 MB). After that it starts in seconds.
 3. Three things open: a black window (leave it open -- closing it stops the app), the AI's browser
    (a separate Chrome with its own sign-ins), and the AI Staff app window.
 

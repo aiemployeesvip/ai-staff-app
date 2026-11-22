@@ -44,7 +44,7 @@ export async function startDatabase(log = console.log) {
     p.unref();
     if (await waitFor(27017, 30)) return { ok: true, how: 'mongod' };
   }
-  // None installed: the app downloads a private copy the first time (about 100 MB), then reuses it.
+  // None installed: the app downloads a private copy the first time (about 600 MB), then reuses it.
   log('Setting up the database (first time only: downloading it, about 600 MB)…');
   try {
     const { MongoMemoryServer } = await import('mongodb-memory-server-core');

@@ -27,14 +27,39 @@ let serverProc = null;
 
 // Start everything the packaged app needs (database, AI browser, backend), then resolve when the
 // backend answers. Our files are placed next to the app by electron-builder (extraResources -> "app").
-async function startPackagedBackend() {
+// `ui` drives the loading screen (splash.html); returns a list of problems (empty when all is well).
+async function startPackagedBackend(ui) {
   const net = require('node:net');
   const up = (port) => new Promise((res) => { const sk = net.connect(port, '127.0.0.1'); sk.once('connect', () => { sk.destroy(); res(true); }); sk.once('error', () => res(false)); });
-  if (await up(PORT)) return;   // already running
+  if (await up(PORT)) return [];   // already running
+  const problems = [];
   const appDir = path.join(process.resourcesPath, 'app');
+  // Where server.mjs / services.cjs load mongodb, playwright-core, … from (see scripts/build-server.mjs).
+  process.env.AI_STAFF_MODULES = path.join(process.resourcesPath, 'app.asar');
   const { startDatabase, startAiBrowser } = require(path.join(appDir, 'scripts', 'services.cjs'));
-  try { await startDatabase((m) => console.log(m)); } catch (e) { console.error('db', e); }
-  try { await startAiBrowser((m) => console.log(m)); } catch (e) { console.error('browser', e); }
+
+  // The first start downloads MongoDB; its downloader only reports progress on stdout, so watch that.
+  ui.status('Starting the database…');
+  const origWrite = process.stdout.write;
+  process.stdout.write = function (chunk, ...rest) {
+    const m = String(chunk).match(/Downloading MongoDB "[^"]*": ([\d.]+)% \(([\d.]+)mb \/ ([\d.]+)mb\)/);
+    if (m) ui.progress({ pct: Number(m[1]), done: Number(m[2]), total: Number(m[3]) });
+    return origWrite.call(this, chunk, ...rest);
+  };
+  try {
+    const r = await startDatabase((m) => { console.log(m); if (/download/i.test(m)) ui.status('Downloading the database (first start only)…'); });
+    if (r && r.ok === false) problems.push(`The database didn't start: ${r.error}`);
+  } catch (e) { console.error('db', e); problems.push(`The database didn't start: ${e.message}`); }
+  finally { process.stdout.write = origWrite; }
+  ui.busy();
+
+  ui.status('Opening the AI’s browser…');
+  try {
+    const r = await startAiBrowser((m) => console.log(m));
+    if (r && r.ok === false) problems.push(r.error);
+  } catch (e) { console.error('browser', e); problems.push(`The AI browser didn't start: ${e.message}`); }
+
+  ui.status('Starting AI Staff…');
   const { spawn } = require('node:child_process');
   // The server's native deps (mongodb, playwright-core, …) are kept as real files (asarUnpack), so the
   // spawned Node process can require them via NODE_PATH.
@@ -43,7 +68,10 @@ async function startPackagedBackend() {
     env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', STATIC_DIR: path.join(appDir, 'dist'), PORT: String(PORT), AI_STAFF_PACKAGED: '1', NODE_PATH: unpackedModules },
     stdio: 'inherit',
   });
+  serverProc.on('exit', (code) => { if (code) console.error('server exited with code', code); });
   for (let i = 0; i < 160 && !(await up(PORT)); i++) await new Promise((r) => setTimeout(r, 250));
+  if (!(await up(PORT))) problems.push('The AI Staff server didn’t start.');
+  return problems;
 }
 
 let win = null;
@@ -405,7 +433,7 @@ handle('sites:keepalive:get', () => readKeepalive());
 handle('sites:keepalive:set', (enabled) => { writeKeepalive({ ...readKeepalive(), enabled: !!enabled }); scheduleKeepalive(); return readKeepalive(); });
 
 // ---------------------------------------------------------------- window
-function createWindow() {
+function createWindow({ load = true } = {}) {
   win = new BrowserWindow({
     width: 1440, height: 920, minWidth: 980, minHeight: 640, title: 'AI Staff', show: process.env.DESKTOP_HIDDEN !== '1',
     icon: path.join(__dirname, 'icon.png'),
@@ -417,11 +445,18 @@ function createWindow() {
   win.webContents.on('did-fail-load', (e, code, desc, url) => {
     if (url && url.startsWith(appOrigin)) {
       win.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(`<body style="font:15px system-ui;padding:40px;color:#16181D;background:#F6F5F2">
-        <h2>Can’t reach the app at ${APP_URL}</h2><p>Start it first in another terminal, then press Ctrl+R here:</p>
-        <pre style="background:#fff;padding:12px;border-radius:8px">npm run dev</pre></body>`));
+        <h2>Can’t reach the app at ${APP_URL}</h2>` + (PACKAGED
+          ? `<p>The app’s background service isn’t running. Close AI Staff and open it again.</p></body>`
+          : `<p>Start it first in another terminal, then press Ctrl+R here:</p>
+        <pre style="background:#fff;padding:12px;border-radius:8px">npm run dev</pre></body>`)));
     }
   });
   win.on('closed', () => { win = null; views.clear(); shown = null; if (statusTimer) clearInterval(statusTimer); statusTimer = null; clearKeepalive(); });
+  if (load) loadApp();
+}
+
+function loadApp() {
+  if (!win || win.isDestroyed()) return;
   win.loadURL(APP_URL + (process.env.DESKTOP_START || ''));   // e.g. "#/apps" opens Connected apps
   // Re-check sign-in status in the background so the app can nudge before a session actually fails.
   win.webContents.once('did-finish-load', () => { checkStatuses(true).catch(() => {}); });
@@ -429,14 +464,40 @@ function createWindow() {
   scheduleKeepalive();
 }
 
+// The installed app shows a loading screen right away while the database / browser / server start
+// (the first start downloads the database, which takes a few minutes).
+async function startPackaged() {
+  createWindow({ load: false });
+  const splashReady = win.loadFile(path.join(__dirname, 'splash.html')).catch(() => {});
+  const call = (fn, ...args) => {
+    splashReady.then(() => {
+      if (win && !win.isDestroyed()) win.webContents.executeJavaScript(`window.${fn} && window.${fn}(...${JSON.stringify(args)})`).catch(() => {});
+    });
+  };
+  let lastPct = -1;
+  const ui = {
+    status: (text) => call('setStatus', text),
+    busy: () => call('setBusy'),
+    progress: (p) => { if (Math.floor(p.pct) !== lastPct) { lastPct = Math.floor(p.pct); call('setProgress', p); } },
+  };
+  let problems;
+  try { problems = await startPackagedBackend(ui); } catch (e) { console.error('backend start:', e); problems = [e.message]; }
+  const serverDown = problems.some((p) => p.includes('server'));
+  if (serverDown) {
+    call('setError', 'AI Staff couldn’t start', [...problems, 'Check your internet connection, then close this window and open AI Staff again.']);
+    return;
+  }
+  if (problems.length) console.error('startup problems:', problems);   // e.g. no Chrome: the app itself can still open
+  await splashReady;
+  loadApp();
+}
+
 // Only one copy: clicking the launcher again just brings the open window to the front.
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } });
-  app.whenReady()
-    .then(() => (PACKAGED ? startPackagedBackend().catch((e) => console.error('backend start:', e)) : null))
-    .then(createWindow);
+  app.whenReady().then(() => (PACKAGED ? startPackaged() : createWindow()));
 }
 app.on('before-quit', () => { try { serverProc?.kill(); } catch { /* */ } });
 app.on('window-all-closed', () => app.quit());

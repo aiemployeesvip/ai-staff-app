@@ -54,6 +54,7 @@
     ],
     "files": [
       "desktop/**/*",
+      "src/data/sites.js",
       "package.json",
       "!**/*.bak",
       "!**/*.bak-*"

@@ -1,0 +1,59 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>AI Staff</title>
+<style>
+  html, body { height: 100%; margin: 0; }
+  body { font: 15px system-ui, -apple-system, "Segoe UI", sans-serif; color: #16181D; background: #F6F5F2;
+         display: flex; align-items: center; justify-content: center; }
+  .card { width: min(460px, calc(100% - 48px)); background: #fff; border-radius: 14px; padding: 32px 32px 28px;
+          box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.06); }
+  h1 { font-size: 20px; margin: 0 0 6px; }
+  #status { color: #4A4E57; min-height: 1.4em; }
+  .bar { height: 8px; background: #ECEAE5; border-radius: 99px; overflow: hidden; margin: 18px 0 8px; }
+  .fill { height: 100%; width: 35%; background: #16181D; border-radius: 99px; animation: slide 1.4s ease-in-out infinite; }
+  .fill.known { animation: none; transition: width .3s ease; }
+  @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
+  #detail { font-size: 13px; color: #7A7E87; min-height: 1.3em; }
+  #note { font-size: 13px; color: #4A4E57; background: #F6F5F2; border-radius: 8px; padding: 10px 12px; margin-top: 16px; display: none; }
+  .error #status { color: #B42318; }
+  .error .bar { display: none; }
+</style>
+</head>
+<body>
+  <div class="card" id="card">
+    <h1>Starting AI Staff</h1>
+    <div id="status">Getting things ready…</div>
+    <div class="bar"><div class="fill" id="fill"></div></div>
+    <div id="detail"></div>
+    <div id="note">The first start downloads the database (about 600 MB). This only happens once — after that AI Staff opens in seconds. Please keep this window open.</div>
+  </div>
+<script>
+  const $ = (id) => document.getElementById(id);
+  window.setStatus = (text) => { $('status').textContent = text; };
+  window.setProgress = (p) => {
+    $('note').style.display = 'block';
+    const fill = $('fill');
+    fill.classList.add('known');
+    fill.style.transform = 'none';
+    fill.style.width = Math.max(2, Math.min(100, p.pct)) + '%';
+    $('detail').textContent = Math.round(p.done) + ' MB of ' + Math.round(p.total) + ' MB (' + Math.round(p.pct) + '%)';
+  };
+  window.setBusy = () => {
+    const fill = $('fill');
+    fill.classList.remove('known');
+    fill.style.width = ''; fill.style.transform = '';
+    $('detail').textContent = '';
+  };
+  window.setError = (title, lines) => {
+    $('card').classList.add('error');
+    $('status').textContent = title;
+    $('detail').textContent = '';
+    $('note').style.display = 'block';
+    $('note').textContent = lines.join(' ');
+  };
+</script>
+</body>
+</html>
