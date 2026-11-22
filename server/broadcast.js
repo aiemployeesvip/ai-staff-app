@@ -126,7 +126,8 @@ export async function broadcast({ businessId, by, content, platforms, assignedTo
   await audit(businessId, by, 'Broadcast posted', { posted, failed });
   if (notify) {
     const bits = [];
-    if (posted.length) bits.push(`Done -- posted your ${mediaWord(content)} to ${posted.join(', ')}.`);
+    const snippet = text ? ` "${text.length > 40 ? text.slice(0, 40).trimEnd() + '…' : text}"` : '';
+    if (posted.length) bits.push(`Done -- posted your ${mediaWord(content)}${snippet} to ${posted.join(', ')}.`);
     if (failed.length) bits.push(`Couldn't do: ${failed.join('; ')}.`);
     await queueText(notify, `Complete. ${bits.join(' ') || 'Nothing went out.'}`);
   }

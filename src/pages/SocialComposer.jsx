@@ -104,7 +104,10 @@ export default function SocialComposer() {
     setBusy(rehearse ? 'rehearse' : 'post'); setNote(null);
     try {
       const payload = [];
-      if (text) {
+      // Text plus a picture/video is ONE post: the text is the caption of each file that has none of its
+      // own. Only text with no files is posted as a text-only post (sending both made Instagram get a
+      // second, caption-only post that always fails).
+      if (text && !ready.length) {
         const platforms = globalPlatforms.length ? globalPlatforms : ['x', 'facebook', 'linkedin'];
         payload.push({ path: '', caption: text, platforms, youtube: null });
       }
@@ -112,7 +115,7 @@ export default function SocialComposer() {
         const { path } = await uploadFile(it.file);
         let thumbPath = null;
         if (it.thumb) { try { thumbPath = (await uploadFile(it.thumb)).path; } catch { /* optional */ } }
-        payload.push({ path, caption: it.caption || it.yt.title, platforms: it.platforms, youtube: (it.platforms.includes('youtube') || it.platforms.includes('youtubeshorts')) ? { ...it.yt, thumbnail: thumbPath } : null });
+        payload.push({ path, caption: it.caption || text || it.yt.title, platforms: it.platforms, youtube: (it.platforms.includes('youtube') || it.platforms.includes('youtubeshorts')) ? { ...it.yt, thumbnail: thumbPath } : null });
       }
       const when = schedOn && schedWhen ? new Date(schedWhen).toISOString() : null;
       const r = await composePost(payload, rehearse ? null : when, { live: live && (rehearse || !when), dryRun: rehearse });
@@ -137,7 +140,7 @@ export default function SocialComposer() {
       <section className="card card-pad stack" style={{ '--gap': '6px' }}>
         <strong className="small">Write a post</strong>
         <textarea className="textarea" rows={3} value={textPost} onChange={(e) => setTextPost(e.target.value)}
-          placeholder="What's on your mind? Post text on its own — no photo or video needed." style={{ minHeight: 70 }} />
+          placeholder="What's on your mind? Post text on its own, or add a photo/video below and this becomes its caption." style={{ minHeight: 70 }} />
         <span className="tiny muted">Goes to the sites you pick in “Post to” below. Add a file underneath only if you want media.</span>
       </section>
 
@@ -263,7 +266,7 @@ export default function SocialComposer() {
 
       {(items.length > 0 || textPost.trim()) && (
         <div className="inline between" style={{ gap: 12, position: 'sticky', bottom: 0, padding: '12px 16px', margin: '0 -16px', background: 'var(--bg)', borderTop: '1px solid var(--border-soft)', zIndex: 2 }}>
-          <span className="tiny muted">{textPost.trim() ? 'Text post' : ''}{textPost.trim() && items.length ? ' + ' : ''}{items.length ? `${items.length} file${items.length === 1 ? '' : 's'}` : ''} ready</span>
+          <span className="tiny muted">{items.length ? `${items.length} file${items.length === 1 ? '' : 's'}${textPost.trim() ? ' with your caption' : ''}` : 'Text post'} ready</span>
           <span className="inline" style={{ gap: 8 }}>
             {!schedOn && (
               <button type="button" className="btn" disabled={busy} onClick={() => post({ rehearse: true })}

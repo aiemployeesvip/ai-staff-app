@@ -143,6 +143,8 @@ route('POST', '/compose', async ({ me, body }) => {
   if (!items.length) throw new HttpError(400, 'Nothing to post.');
   const runAt = body.schedule ? new Date(body.schedule) : null;   // if set, schedule instead of posting now
   if (runAt && isNaN(runAt)) throw new HttpError(400, 'That schedule time is not valid.');
+  // Text the results ("Done -- posted your post to X, Facebook") to the phone number in Phone setup.
+  const notify = body.dryRun ? null : ((await getSettings(me.business._id).catch(() => ({}))).forwardPhone || null);
   const results = [];
   for (const it of items) {
     const path = String(it.path || '');
@@ -151,10 +153,10 @@ route('POST', '/compose', async ({ me, body }) => {
     const platforms = (Array.isArray(it.platforms) ? it.platforms : []).filter(Boolean);
     try {
       if (runAt) {
-        const r = await scheduleBroadcast({ businessId: me.business._id, by: me.user.name, content, platforms, runAt, assignedTo: 'zoe' });
+        const r = await scheduleBroadcast({ businessId: me.business._id, by: me.user.name, content, platforms, runAt, assignedTo: 'zoe', notify });
         results.push({ path, ok: true, scheduled: true, runAt, platforms: r.platforms });
       } else {
-        const r = await broadcast({ businessId: me.business._id, by: me.user.name, content, platforms, visible: false, live: !!body.live, dryRun: !!body.dryRun });
+        const r = await broadcast({ businessId: me.business._id, by: me.user.name, content, platforms, visible: false, live: !!body.live, dryRun: !!body.dryRun, notify });
         results.push({ path, ok: true, posted: r.posted, ready: r.ready, failed: r.failed });
       }
     } catch (e) { results.push({ path, ok: false, error: e.message }); }
@@ -187,7 +189,8 @@ route('GET', '/scheduled-posts', async ({ me }) => {
 
 route('POST', '/broadcast', async ({ me, body }) => {
   const content = body.content || { text: body.text, image: body.image, video: body.video };
-  try { return await broadcast({ businessId: me.business._id, by: me.user.name, content, platforms: body.platforms }); }
+  const notify = (await getSettings(me.business._id).catch(() => ({}))).forwardPhone || null;
+  try { return await broadcast({ businessId: me.business._id, by: me.user.name, content, platforms: body.platforms, notify }); }
   catch (e) { throw new HttpError(e.status || 422, e.message); }
 });
 
