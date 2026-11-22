@@ -251,6 +251,14 @@ export async function replay(page, recipe, vars, { log = () => {}, dryRun = fals
   const CHALLENGE_TEXT = /confirm you.re human|verify (it.s you|you.re human)|enter the code|captcha|unusual activity|suspicious activity|we suspended|account (has been )?(suspended|locked|disabled)|upload limit|daily limit|limit reached|try again later/i;
   const challenged = async () => CHALLENGE_URL.test(page.url()) || await page.getByText(CHALLENGE_TEXT).first().isVisible().catch(() => false);
 
+  // A recording made with a video/photo can't post plain text (e.g. LinkedIn's Video -> Next flow).
+  // Recipes may carry separate textSteps (and textSuccess / textSuccessGone) used when there's no file.
+  if (!vars.media && Array.isArray(recipe.textSteps) && recipe.textSteps.length) {
+    L('text-only post: using the recording\'s text steps');
+    recipe = { ...recipe, steps: recipe.textSteps,
+      success: recipe.textSuccess || recipe.success, successGone: recipe.textSuccessGone || recipe.successGone,
+      successUrl: recipe.textSuccessUrl || recipe.successUrl };
+  }
   for (let i = 0; i < recipe.steps.length; i++) {
     const step = recipe.steps[i];
     if (dryRun && step.publish) { L(`DRY RUN: stopping before "${step.desc}" -- nothing was posted`); return finish(true, 'dry run (not posted)'); }

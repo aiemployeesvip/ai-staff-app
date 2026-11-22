@@ -41,6 +41,37 @@
       "publish": true
     }
   ],
+  "textSteps": [
+    {
+      "act": "click",
+      "role": "button",
+      "name": "Start a post",
+      "sel": "main [role=\"button\"]:has-text(\"Start a post\"), main button:has-text(\"Start a post\")",
+      "x": 500,
+      "y": 110,
+      "desc": "click the button \"Start a post\""
+    },
+    {
+      "act": "type",
+      "role": "textbox",
+      "name": "Text editor for creating content",
+      "sel": "dialog div[role=\"textbox\"][contenteditable=\"true\"], div[role=\"textbox\"][contenteditable=\"true\"]",
+      "x": 640,
+      "y": 250,
+      "text": "$CAPTION",
+      "desc": "type into the post box"
+    },
+    {
+      "act": "click",
+      "role": "button",
+      "name": "Post",
+      "sel": "dialog button:text-is(\"Post\")",
+      "x": 1100,
+      "y": 600,
+      "desc": "click the button \"Post\"",
+      "publish": true
+    }
+  ],
   "success": [
     "Post successful",
     "View post"
