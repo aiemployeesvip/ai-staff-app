@@ -1,0 +1,22 @@
+# dependencies & build output
+node_modules/
+dist/
+build/
+dist-installer/
+
+# secrets & local config
+.env
+.env.local
+server/.env
+*.key
+*.pem
+license.json
+
+# my working backups (not part of the app)
+*.bak
+*.bak-*
+*-mock
+*.pre-*.bak
+
+# os / editor
+.DS_Store

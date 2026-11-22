@@ -1,0 +1,76 @@
+{
+  "site": "facebookreel",
+  "start": "https://www.facebook.com/me",
+  "recordedAt": "2026-11-21T23:37:25.954Z",
+  "steps": [
+    {
+      "act": "click",
+      "role": "tab",
+      "name": "Reels",
+      "sel": "[role=\"tab\"]:has-text(\"Reels\"), a[href*=\"sk=reels_tab\"]",
+      "x": null,
+      "y": null,
+      "desc": "open the Reels tab on your profile"
+    },
+    {
+      "act": "click",
+      "role": "button",
+      "name": "Create reel",
+      "sel": "div[aria-label=\"Create reel\"]",
+      "x": 1457,
+      "y": 167,
+      "desc": "click the button \"Create reel\""
+    },
+    {
+      "act": "upload",
+      "sel": "input[type=\"file\"][accept=\"video/*,video/mp4,video/x-m4v,video/x-matroska,.mkv,.avi,.wmv,.mov,.flv,.webm,.3gp,.3g2,.mts,.m2ts,.vob,.divx,.f4v,.ogv\"]",
+      "accept": "video/*,video/mp4,video/x-m4v,video/x-matroska,.mkv,.avi,.wmv,.mov,.flv,.webm,.3gp,.3g2,.mts,.m2ts,.vob,.divx,.f4v,.ogv",
+      "file": "$MEDIA",
+      "desc": "attach the file",
+      "trigger": "div[role=\"dialog\"] [role=\"button\"]:has-text(\"Add video\"), [aria-label=\"Add video or drag and drop\"]"
+    },
+    {
+      "act": "click",
+      "role": "button",
+      "name": "Next",
+      "sel": "div[aria-label=\"Next\"]",
+      "x": 286,
+      "y": 830,
+      "desc": "click the button \"Next\""
+    },
+    {
+      "act": "click",
+      "role": "button",
+      "name": "Next",
+      "sel": "div[aria-label=\"Next\"]",
+      "x": 286,
+      "y": 830,
+      "desc": "click the button \"Next\""
+    },
+    {
+      "act": "type",
+      "role": "textbox",
+      "name": "Describe your reel...",
+      "sel": "div[aria-label=\"Describe your reel...\"]",
+      "x": 337,
+      "y": 213,
+      "text": "$CAPTION",
+      "desc": "type the caption"
+    },
+    {
+      "act": "click",
+      "role": "button",
+      "name": "Post",
+      "sel": "div[aria-label=\"Post\"]",
+      "x": 286,
+      "y": 830,
+      "desc": "click the button \"Post\"",
+      "publish": true
+    }
+  ],
+  "success": [
+    "successfully shared",
+    "Your Post is successfully shared"
+  ],
+  "note": "Cleaned by hand from facebookreel.raw-recording.json: start on the profile Reels tab, Create reel -> upload -> Next -> Next -> caption -> Post. Generic copy shipped with the app (no account-specific names/IDs)."
+}

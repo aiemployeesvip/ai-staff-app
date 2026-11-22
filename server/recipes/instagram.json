@@ -1,0 +1,81 @@
+{
+  "site": "instagram",
+  "start": "https://www.instagram.com/",
+  "recordedAt": "2026-11-15T02:50:48.895Z",
+  "steps": [
+    {
+      "act": "click",
+      "role": "link",
+      "name": "Create",
+      "sel": "a:has(svg[aria-label=\"New post\"]), svg[aria-label=\"New post\"]",
+      "x": 119,
+      "y": 548,
+      "desc": "click the link \"Create\""
+    },
+    {
+      "act": "upload",
+      "sel": "input[type=\"file\"][accept=\"image/avif,image/jpeg,image/png,image/heic,image/heif,video/mp4,video/quicktime\"]",
+      "accept": "image/avif,image/jpeg,image/png,image/heic,image/heif,video/mp4,video/quicktime",
+      "file": "$MEDIA",
+      "desc": "attach the file",
+      "noStatusWaitMs": 3000
+    },
+    {
+      "act": "click",
+      "role": "button",
+      "name": "OK",
+      "sel": null,
+      "x": 760,
+      "y": 560,
+      "optional": true,
+      "desc": "click OK on the \"shared as reels\" popup (only shows for videos)"
+    },
+    {
+      "act": "click",
+      "role": "button",
+      "name": "Next",
+      "sel": "div[role=\"dialog\"] div[role=\"button\"]:text-is(\"Next\")",
+      "x": 1252,
+      "y": 109,
+      "desc": "click the button \"Next\""
+    },
+    {
+      "act": "click",
+      "role": "button",
+      "name": "Next",
+      "sel": "div[role=\"dialog\"] div[role=\"button\"]:text-is(\"Next\")",
+      "x": 1422,
+      "y": 109,
+      "desc": "click the button \"Next\""
+    },
+    {
+      "act": "type",
+      "role": "textbox",
+      "name": "Add a caption...",
+      "sel": "div[aria-label=\"Add a caption...\"]",
+      "x": 1275,
+      "y": 275,
+      "text": "$CAPTION",
+      "desc": "type into the textbox \"Add a caption...\""
+    },
+    {
+      "act": "click",
+      "role": "button",
+      "name": "Share",
+      "sel": "div[role=\"dialog\"] div[role=\"button\"]:text-is(\"Share\")",
+      "x": 1417,
+      "y": 109,
+      "desc": "click the button \"Share\"",
+      "publish": true
+    }
+  ],
+  "success": [
+    "has been shared",
+    "Post shared",
+    "Reel shared"
+  ],
+  "dismiss": [
+    "OK"
+  ],
+  "note": "Generic copy shipped with the app (no account-specific names/IDs)."
+}

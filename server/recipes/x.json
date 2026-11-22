@@ -1,0 +1,52 @@
+{
+  "site": "x",
+  "start": "https://x.com/home",
+  "recordedAt": "2026-11-15T04:49:41.136Z",
+  "steps": [
+    {
+      "act": "type",
+      "role": "textbox",
+      "name": "Post text",
+      "sel": "[data-testid=\"tweetTextarea_0\"]",
+      "x": 898,
+      "y": 90,
+      "text": "$CAPTION",
+      "desc": "type into the textbox \"Post text\""
+    },
+    {
+      "act": "upload",
+      "sel": "[data-testid=\"fileInput\"]",
+      "accept": "image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime",
+      "file": "$MEDIA",
+      "desc": "attach the file",
+      "doneGraceMs": 2000
+    },
+    {
+      "act": "click",
+      "role": "button",
+      "name": "Post",
+      "sel": "[data-testid=\"tweetButtonInline\"]",
+      "x": 1123,
+      "y": 671,
+      "desc": "click the button \"Post\"",
+      "publish": true
+    }
+  ],
+  "success": [
+    "Your post was sent"
+  ],
+  "after": [
+    {
+      "act": "click",
+      "role": "button",
+      "name": "Close",
+      "sel": "[data-testid=\"app-bar-close\"]",
+      "x": 664,
+      "y": 109,
+      "desc": "click the button \"Close\"",
+      "optional": true
+    }
+  ],
+  "successUrl": "graduated-access",
+  "note": "Generic copy shipped with the app (no account-specific names/IDs)."
+}

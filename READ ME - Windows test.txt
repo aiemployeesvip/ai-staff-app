@@ -1,0 +1,49 @@
+AI Staff - Windows test build
+==============================
+
+HOW TO START
+
+============================================================
+TWO WAYS TO USE THIS FOLDER
+============================================================
+A) TEST THE APP (what to do first):
+   Double-click "Start AI Staff.bat".  Runs the app from source so we can test features.
+   It works free for 14 days, then the trial ends. No license key needed for testing.
+
+B) BUILD THE INSTALLER (.exe) once testing looks good:
+   Double-click "Build Installer.bat".  Makes the real installer in the "dist-installer" folder.
+   See BUILD-WINDOWS.md for details. (This step hasn't been run on Windows yet, so if it stops,
+   send Aaron the last ~15 lines in the black window.)
+
+1. Unzip this folder somewhere (for example Documents\AI Staff).
+2. Double-click "Start AI Staff.bat".
+   - First time: it installs Node.js and Google Chrome if they're missing (say Yes to any prompts),
+     then downloads the app's parts (a few minutes). If it installed Node.js, run it again after.
+   - The first start also downloads the database (about 100 MB). After that it starts in seconds.
+3. Three things open: a black window (leave it open -- closing it stops the app), the AI's browser
+   (a separate Chrome with its own sign-ins), and the AI Staff app window.
+
+WHAT TO CHECK (in this order)
+[ ] The app window opens and you can create an account / sign in.
+[ ] Phone setup page: steps turn green as you go.
+      1. Open TextNow  2. sign in / sign up free  3. type your TextNow number
+      4. "Text helper running" should already be green (it's built into the app on Windows)
+      5. your own cell number   6. Send test text -> it arrives on your phone
+[ ] Text the TextNow number from your phone: "hi" -> you get the list of commands back.
+[ ] Sign-ins page: click "Sign in" next to each site you use. It opens in the AI's browser;
+    sign in there and the row turns green "Signed in" by itself (within a few seconds).
+[ ] Multimedia Manager > Social media: add a video + caption, pick sites, press "Rehearse (don't post)".
+    Each site should go right up to its Post button, then stop.
+[ ] Tick "Live split-screen" and Rehearse again: windows should open in quarters of the screen.
+[ ] Messages tab: your DMs show up under each site; Reply works.
+[ ] Notifications tab: switch on a site; new notifications text you.
+
+IF SOMETHING BREAKS
+Your data and logs are in:  %APPDATA%\ai-staff
+  - agent-runs\   step-by-step screenshots of every post / rehearsal
+  - logs\         database log
+The black window also shows what's happening -- a screenshot of it helps.
+
+NOT IN THIS BUILD (Windows)
+- Phone calls through TextNow (Linux only for now).
+- The AI models (Bonsai / GUI-Owl) -- not needed: posting replays recorded steps, no AI.

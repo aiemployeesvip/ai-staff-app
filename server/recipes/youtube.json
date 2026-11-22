@@ -1,0 +1,123 @@
+{
+  "site": "youtube",
+  "start": "https://studio.youtube.com/",
+  "recordedAt": "2026-11-15T02:58:43.883Z",
+  "steps": [
+    {
+      "act": "click",
+      "role": "button",
+      "name": "Create",
+      "sel": "button[aria-label=\"Create\"]",
+      "x": 1753,
+      "y": 32,
+      "desc": "click the button \"Create\""
+    },
+    {
+      "act": "click",
+      "role": "menuitem",
+      "name": "Upload videos",
+      "sel": "tp-yt-paper-item#text-item-0",
+      "x": 1708,
+      "y": 78,
+      "desc": "click the menuitem \"Upload videos\""
+    },
+    {
+      "act": "upload",
+      "sel": "input[name=\"Filedata\"]",
+      "accept": "",
+      "file": "$MEDIA",
+      "desc": "attach the file",
+      "skipUploadWait": true
+    },
+    {
+      "act": "type",
+      "role": "textbox",
+      "name": "Add a title that describes your video (type @ to mention a channel)",
+      "sel": "div#textbox",
+      "x": 774,
+      "y": 300,
+      "text": "$CAPTION",
+      "desc": "type the title",
+      "pickFirst": true
+    },
+    {
+      "act": "youtube-meta",
+      "optional": true,
+      "desc": "fill description & tags from the app"
+    },
+    {
+      "act": "click",
+      "role": "radio",
+      "name": "No, it's not made for kids",
+      "sel": "tp-yt-paper-radio-button[name=\"VIDEO_MADE_FOR_KIDS_NOT_MFK\"]",
+      "x": 611,
+      "y": 607,
+      "desc": "click the radio \"No, it's not made for kids\"",
+      "ytMadeForKids": true
+    },
+    {
+      "act": "click",
+      "role": "button",
+      "name": "Next",
+      "sel": "button[aria-label=\"Next\"]",
+      "x": 1363,
+      "y": 840,
+      "desc": "click the button \"Next\""
+    },
+    {
+      "act": "click",
+      "role": "button",
+      "name": "Next",
+      "sel": "button[aria-label=\"Next\"]",
+      "x": 1363,
+      "y": 840,
+      "desc": "click the button \"Next\""
+    },
+    {
+      "act": "click",
+      "role": "button",
+      "name": "Next",
+      "sel": "button[aria-label=\"Next\"]",
+      "x": 1363,
+      "y": 840,
+      "desc": "click the button \"Next\""
+    },
+    {
+      "act": "click",
+      "role": "radio",
+      "name": "Public",
+      "sel": "tp-yt-paper-radio-button[name=\"PUBLIC\"]",
+      "x": 595,
+      "y": 479,
+      "desc": "click the radio \"Public\""
+    },
+    {
+      "act": "click",
+      "role": "button",
+      "name": "Publish",
+      "sel": "button[aria-label=\"Publish\"]",
+      "x": 1355,
+      "y": 840,
+      "desc": "click the button \"Publish\"",
+      "publish": true
+    }
+  ],
+  "success": [
+    "Video published",
+    "Video processing",
+    "processing will begin"
+  ],
+  "after": [
+    {
+      "act": "click",
+      "role": "button",
+      "name": "Close",
+      "sel": "ytcp-icon-button#close-icon-button",
+      "x": 1158,
+      "y": 261,
+      "desc": "close the \"Video published\" box",
+      "optional": true
+    }
+  ],
+  "note": "Generic copy shipped with the app (no account-specific names/IDs)."
+}

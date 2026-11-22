@@ -1,0 +1,72 @@
+{
+  "site": "tiktok",
+  "start": "https://www.tiktok.com/tiktokstudio/upload",
+  "recordedAt": "2026-11-15T02:55:33.278Z",
+  "steps": [
+    {
+      "act": "upload",
+      "sel": "input[type=\"file\"][accept=\"video/*\"]",
+      "accept": "video/*",
+      "file": "$MEDIA",
+      "desc": "attach the file"
+    },
+    {
+      "act": "type",
+      "role": "combobox",
+      "name": "",
+      "sel": ".public-DraftEditor-content, div[contenteditable=\"true\"]",
+      "x": 907,
+      "y": 348,
+      "text": "$CAPTION",
+      "desc": "type the caption into the description box"
+    },
+    {
+      "act": "click",
+      "role": "button",
+      "name": "Post",
+      "sel": "[data-e2e=\"post_video_button\"]",
+      "x": 390,
+      "y": 822,
+      "desc": "click the button \"Post\"",
+      "publish": true
+    },
+    {
+      "act": "click",
+      "role": "button",
+      "name": "Post now",
+      "sel": null,
+      "x": 1130,
+      "y": 520,
+      "desc": "click \"Post now\" (only if TikTok asks)",
+      "optional": true
+    }
+  ],
+  "success": [
+    "your video has been",
+    "your video is being"
+  ],
+  "successUrl": "tiktokstudio/content",
+  "after": [
+    {
+      "act": "click",
+      "role": "button",
+      "name": "Only me",
+      "sel": null,
+      "x": 952,
+      "y": 249,
+      "desc": "open the newest video's privacy menu (\"Only me\")",
+      "optional": true
+    },
+    {
+      "act": "click",
+      "role": "clickable",
+      "name": "Everyone",
+      "sel": null,
+      "x": 952,
+      "y": 294,
+      "desc": "set it to \"Everyone\"",
+      "optional": true
+    }
+  ],
+  "note": "Generic copy shipped with the app (no account-specific names/IDs)."
+}
