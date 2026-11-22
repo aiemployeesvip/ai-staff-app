@@ -183,11 +183,49 @@ export function startTextHelper({ handleText, takePending, state, log = console.
     askApp(who, text, null);
   }
 
+  // No conversation with this number yet: start one with TextNow's "new text" button, then send.
+  async function sendNewConversation(to, text) {
+    const digits = String(to).replace(/\D/g, '').slice(-10);
+    if (digits.length < 10) throw new Error(`conversation with ${to} not found (and it isn't a phone number to start one with)`);
+    if (!(await tab.run(JS.NEW_CONVO_OPEN_JS))) throw new Error("couldn't open TextNow's new-text form");
+    let ready = false;
+    for (let i = 0; i < 12 && !ready; i++) { await sleep(300); ready = await tab.run(JS.NEW_CONVO_READY_JS); }
+    if (!ready) throw new Error("TextNow's new-text form didn't open");
+    // Drop any recipients left over from an earlier draft, so the text goes to this number only.
+    for (let i = 0; i < 8 && (await tab.run(JS.RECIPIENTS_JS)).length; i++) { await tab.run(JS.REMOVE_RECIPIENT_JS); await sleep(300); }
+    if ((await tab.run(JS.RECIPIENTS_JS)).length) throw new Error("couldn't clear the old recipients");
+    await tab.run(JS.FOCUS_RECIPIENT_JS);
+    await tab.send('Input.insertText', { text: digits });
+    await sleep(300);
+    await tab.key('Enter', 'Enter', 13);
+    let chips = [];
+    for (let i = 0; i < 8; i++) { await sleep(300); chips = await tab.run(JS.RECIPIENTS_JS); if (chips.length) break; }
+    const onlyThem = () => chips.length === 1 && String(chips[0]).replace(/\D/g, '').slice(-10) === digits;
+    if (!onlyThem()) throw new Error(`the new text's recipient isn't just ${to} (${chips.join(', ') || 'none'})`);
+    for (let i = 0; i < 4; i++) { const r = await tab.run(JS.CLOSE_POPUPS_JS); if (r === 'clear') break; await sleep(400); }
+    if (!(await tab.run(JS.FOCUS_MESSAGE_BOX_JS))) throw new Error('no message box');
+    await tab.send('Input.insertText', { text });
+    await sleep(200);
+    chips = await tab.run(JS.RECIPIENTS_JS);
+    if (!onlyThem()) throw new Error('the recipient changed while typing');
+    const nsBefore = await tab.run(JS.NOT_SENT_COUNT_JS);
+    await tab.key('Enter', 'Enter', 13);
+    // From here the text may have gone out, so never retry it (that could send it twice).
+    const snippet = squash(text).slice(0, 40);
+    let landed = false;
+    for (let i = 0; i < 20 && !landed; i++) { await sleep(500); landed = (await tab.run(JS.HEADING_IS_JS, to)) && (await tab.run(JS.SENT_COUNT_JS, snippet)) > 0; }
+    if (!landed) { const e = new Error("couldn't confirm the first text to this number went out -- check TextNow"); e.noRetry = true; throw e; }
+    for (let i = 0; i < 6; i++) { await sleep(500); if ((await tab.run(JS.NOT_SENT_COUNT_JS)) > nsBefore) return 'not-sent'; }
+    log(`started a new conversation with ${to}`);
+    return 'sent';
+  }
+
   async function sendText(to, text) {
     for (let attempt = 1; attempt <= 3; attempt++) {
       try {
         const st = await tab.run(JS.OPEN_CONVO_JS, to);
-        if (st === 'no-list' || st === 'not-found') throw new Error(`conversation with ${to} not found`);
+        if (st === 'not-found') return await sendNewConversation(to, text);
+        if (st === 'no-list') throw new Error(`conversation with ${to} not found`);
         if (st === 'clicked') { let ok = false; for (let i = 0; i < 16 && !ok; i++) { ok = await tab.run(JS.HEADING_IS_JS, to); if (!ok) await sleep(500); } }
         for (let i = 0; i < 4; i++) { const r = await tab.run(JS.CLOSE_POPUPS_JS); if (r === 'clear') break; if (!String(r).startsWith('closed')) await tab.key('Escape', 'Escape', 27); await sleep(600); }
         const snippet = squash(text).slice(0, 40);
@@ -204,7 +242,7 @@ export function startTextHelper({ handleText, takePending, state, log = console.
         for (let i = 0; i < 6; i++) { await sleep(500); if ((await tab.run(JS.NOT_SENT_COUNT_JS)) > nsBefore) return 'not-sent'; }
         return 'sent';
       } catch (e) {
-        if (attempt === 3) throw e;
+        if (attempt === 3 || e.noRetry) throw e;
         log(`send to ${to} failed (try ${attempt}/3): ${e.message}; retrying`);
         await sleep(1000);
       }
