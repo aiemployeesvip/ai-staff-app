@@ -19,7 +19,7 @@ and run it all by text message. You can also teach it how you post, just by doin
 - **Small businesses that can't afford a social-media person:** one click posts the same thing to Instagram,
   Facebook (and Reels), X, TikTok, LinkedIn and YouTube.
 - **Never missing a customer:** every DM inbox in one place, plus an AI receptionist that answers texts *and phone calls*
-  on a free TextNow number ([Bonsai Phone Engine](https://github.com/aiemployeesvip/bonsai-phone-engine)).
+  on a free TextNow number ([AI Phone Call](https://github.com/aiemployeesvip/ai-phone-call)).
 - **Running your business from your phone:** text the app to post, reply, or run a desktop task.
 - **Speed and reliability:** posting replays steps you recorded by hand (no model guessing), as fast as a person and out of sight.
 - **Getting better over time:** every post becomes a lesson, and you can see them all.
@@ -73,7 +73,7 @@ Command line: `node server/agent/learn.js` learns from new logs; `node server/ag
 ## Optional: the local AI
 
 Posting and message reading need **no AI**. To add the AI receptionist (texts and calls) and the voice, set up the model
-servers from [Bonsai Phone Engine](https://github.com/aiemployeesvip/bonsai-phone-engine) (brain :8082, voice :8083, ears :8084).
+servers from [AI Phone Call](https://github.com/aiemployeesvip/ai-phone-call) (brain :8082, voice :8083, ears :8084).
 For desktop tasks by text, add [GUI-Owl Agent](https://github.com/aiemployeesvip/gui-owl-agent) (eyes :8081). Both have
 `setup_models.py` and `start_models.py` for Windows, macOS and Linux. AI Staff finds them on those ports automatically;
 change them in `server/.env` (see `server/.env.example`).
@@ -111,7 +111,7 @@ On Windows you can double-click **`Build Installer.bat`** instead. The output go
 
 ## Related projects
 [GUI-Owl Agent](https://github.com/aiemployeesvip/gui-owl-agent) ·
-[Bonsai Phone Engine](https://github.com/aiemployeesvip/bonsai-phone-engine) ·
+[AI Phone Call](https://github.com/aiemployeesvip/ai-phone-call) ·
 [Motion Studio](https://github.com/aiemployeesvip/motion-studio)
 
 ## Licence
