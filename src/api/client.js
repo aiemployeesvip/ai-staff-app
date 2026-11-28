@@ -66,11 +66,20 @@ export const getTextnowStatus = () => (usingMockData ? wait({ captcha: false }) 
 export const getLicense = () => request('/license');
 export const activateLicense = (key) => request('/license/activate', { method: 'POST', body: { key } });
 export const getTextCommands = () => request('/textnow/commands');
-export const getTeach = () => request('/teach');
-export const startTeach = (site, caption) => request('/teach/start', { method: 'POST', body: { site, caption } });
-export const stopTeach = (discard = false) => request('/teach/stop', { method: 'POST', body: { discard } });
-export const getLessons = (site) => request(`/lessons${site ? `?site=${encodeURIComponent(site)}` : ''}`);
-export const learnFromLogs = () => request('/lessons/learn', { method: 'POST' });
+// Train your AI (sample mode pretends to watch a post, so the page can be tried without the backend)
+let demoTeach = null;
+export const getTeach = () => (usingMockData
+  ? wait(demoTeach ? { active: true, site: demoTeach.site, seen: mock.TEACH_DEMO.slice(0, Math.min(5, Math.floor((Date.now() - demoTeach.t) / 1500))) } : { active: false })
+  : request('/teach'));
+export const startTeach = (site, caption) => (usingMockData ? wait((demoTeach = { site, t: Date.now() }) && { ok: true, site }) : request('/teach/start', { method: 'POST', body: { site, caption } }));
+export const stopTeach = (discard = false) => {
+  if (!usingMockData) return request('/teach/stop', { method: 'POST', body: { discard } });
+  const site = demoTeach?.site; demoTeach = null;
+  return wait(discard ? { ok: true, discarded: true } : { ok: true, site, hindsight: true, success: ['Your post is now published'],
+    steps: ['click the button "What\'s on your mind?"', 'type into the textbox "What\'s on your mind?"', 'attach the file', 'click the button "Post"'] });
+};
+export const getLessons = (site) => (usingMockData ? wait(mock.LESSONS.filter((l) => !site || l.site === site)) : request(`/lessons${site ? `?site=${encodeURIComponent(site)}` : ''}`));
+export const learnFromLogs = () => (usingMockData ? wait({ learned: [] }) : request('/lessons/learn', { method: 'POST' }));
 export const getSignins = () => request('/signins');
 export const openSignin = (id) => request('/signins/open', { method: 'POST', body: { id } });
 export const openTextnow = () => request('/textnow/open', { method: 'POST' });

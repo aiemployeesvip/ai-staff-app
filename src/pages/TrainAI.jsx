@@ -131,7 +131,7 @@ export default function TrainAI() {
                 <li key={i} style={{ padding: '12px 20px', borderTop: '1px solid var(--border-soft)' }}>
                   <div className="inline" style={{ gap: 8, marginBottom: 4 }}>
                     <span className="pill">{nameOf(l.site)}</span>
-                    <span className="pill" style={{ background: l.kind === 'manual' ? 'var(--accent-soft)' : 'var(--panel-2, #eee)' }}>{l.kind === 'manual' ? 'You showed it' : 'From an automatic post'}</span>
+                    <span className="pill" style={l.kind === 'manual' ? { background: 'var(--accent-soft)', color: 'var(--accent-ink)' } : undefined}>{l.kind === 'manual' ? 'You showed it' : 'From an automatic post'}</span>
                     <span className="pill" style={{ color: l.ok ? 'var(--accent-ink)' : 'var(--danger-ink, #b91c1c)' }}>{l.ok ? 'Worked' : 'Failed'}</span>
                     <span className="tiny muted">{new Date(l.at).toLocaleString()}</span>
                   </div>

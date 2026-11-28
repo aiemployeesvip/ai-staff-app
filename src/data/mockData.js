@@ -645,3 +645,18 @@ export const ANALYTICS = (() => {
   ].map((p) => ({ ...p, engagement: p.likes + p.comments + p.shares }));
   return { posts, metricsAvailable: true };
 })();
+
+// Train your AI: sample lessons (what the page shows after a few posts).
+export const LESSONS = (() => {
+  const t = (h) => new Date(Date.now() - h * 3600e3).toISOString();
+  return [
+    { at: t(1), site: 'facebook', kind: 'auto', ok: true, text: 'Posting to facebook from the recording WORKED.\nWhat happened:\nopen https://www.facebook.com/ -> ok\n1/4 click the button "What\'s on your mind?" -> OK (page changed)\n2/4 type into the textbox "What\'s on your mind?" -> OK\n3/4 attach the file -> OK (file set)\n4/4 click the button "Post" -> OK\nSUCCESS: the post box closed' },
+    { at: t(5), site: 'youtube', kind: 'auto', ok: false, text: 'Posting to youtube from the recording FAILED: step 4 failed: type the title. The step that broke: 4/11 type the title -> FAIL (not found by selector or name)\nWhat happened:\nopen https://studio.youtube.com/ -> ok\n1/11 click the button "Create" -> OK\n2/11 click the menuitem "Upload videos" -> OK\n3/11 attach the file -> OK (file set on input[name="Filedata"])' },
+    { at: t(26), site: 'youtube', kind: 'manual', ok: true, text: 'How a person posts to youtube by hand (took 67s):\nStart at https://studio.youtube.com/.\n1. click the button "Create"\n2. click the menuitem "Upload videos"\n3. attach the file\n4. type into the textbox "Add a title that describes your video"\n5. click the radio "No, it\'s not made for kids"\n6. click the button "Next"\n7. click the button "Next"\n8. click the button "Next"\n9. click the radio "Public"\n10. click the button "Publish"' },
+    { at: t(30), site: 'x', kind: 'manual', ok: true, text: 'How a person posts to x by hand (took 19s):\nStart at https://x.com/compose/post.\n1. type into the textbox "Post text"\n2. attach the file\n3. click the button "Post"\nIt worked when the page showed: "Your post was sent."' },
+  ];
+})();
+export const TEACH_DEMO = [
+  { what: 'clicked "What\'s on your mind?"' }, { what: 'typed "Fresh sourdough just came out of the oven 🍞"' },
+  { what: 'attached a file' }, { what: 'clicked "Post"' }, { what: 'the site said "Your post is now published"' },
+];
