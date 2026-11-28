@@ -793,8 +793,6 @@ const server = createServer(async (req, res) => {
     }
     const m = path.match(r.re);
     const params = Object.fromEntries(r.keys.map((k, i) => [k, decodeURIComponent(m[i + 1])]));
-    // License gate: everything except health, auth and the license routes needs a valid key (or trial).
-    if (!r.noLicense) { const u = unlocked(); if (!u.ok) throw new HttpError(402, u.reason); }
     const me = r.public ? null : await authenticate(req);
     const hasBody = ['POST', 'PUT', 'PATCH'].includes(req.method);
     const body = hasBody && !r.raw ? await readJson(req, r.maxBody) : {};

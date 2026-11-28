@@ -84,8 +84,6 @@ export function trialStatus() {
 
 /** The whole gate: is this copy allowed to use its features right now? */
 export function unlocked() {
-  if (currentLicense()) return { ok: true, via: 'license' };
-  const t = trialStatus();
-  if (t.active) return { ok: true, via: 'trial', daysLeft: t.daysLeft };
-  return { ok: false, reason: process.env.LICENSE_REQUIRED === 'strict' ? 'This copy needs a license key to use.' : 'Your free trial has ended. Enter a license key to keep using it.' };
+  // Open-source release: no trial lock and no key needed. (Keys still verify, for anyone who wants to add a gate back.)
+  return { ok: true, via: 'open-source' };
 }

@@ -100,5 +100,6 @@
       "output": "dist-installer"
     }
   },
-  "main": "desktop/main.cjs"
+  "main": "desktop/main.cjs",
+  "license": "AGPL-3.0-only"
 }

@@ -5,8 +5,17 @@ and reads/answers direct messages — driven from the app or by text message. Po
 message-reading happen in a dedicated **AI browser** (a separate Chrome the app controls),
 so your normal browser is untouched and you sign in to each site once.
 
-> Proprietary. All rights reserved — see `LICENSE.txt`. Each install runs free for 14 days,
-> then locks (no license keys are being issued yet).
+> **Free and open source (AGPL-3.0).** No trial, no license key.
+>
+> **Low VRAM by design.** Everything runs locally on one gaming laptop: **RTX 4070 Laptop GPU (8 GB VRAM) + 32 GB RAM**.
+> Posting needs no AI at all; the optional local AI (Bonsai brain, GUI-Owl eyes, speech-to-text, text-to-speech) fits in 8 GB.
+
+## What it's good at
+- **Small businesses that can't afford a social-media person**: one click posts the same thing to six networks.
+- **Never missing a customer**: every DM inbox in one place, plus an AI receptionist that answers texts *and phone calls*
+  on a free TextNow number (see [Bonsai Phone Engine](https://github.com/aiemployeesvip/bonsai-phone-engine)).
+- **Running your business from your phone**: text the app to post, reply or run a desktop task.
+- **Speed and reliability**: posts replay recordings you made by hand (no model guessing), as fast as a person, out of sight.
 
 ## What it does
 - **Post everywhere at once** — Instagram, Facebook (incl. Reels), X, TikTok, LinkedIn, YouTube.
@@ -41,12 +50,21 @@ See **`BUILD-WINDOWS.md`** for details. (The Windows installer build is configur
 ## Project layout
 | Path | What |
 |---|---|
-| `server/` | Backend: posting, messages, notifications, TextNow helper, license gate |
+| `server/` | Backend: posting, messages, notifications, TextNow helper |
 | `server/recipes/` | The recorded posting steps shipped with the app |
 | `src/` | The web UI (React) |
 | `desktop/` | The Electron app shell |
-| `scripts/` | `services.mjs` (DB + browser launcher), `build-server.mjs` (bundle+obfuscate), `make-license.mjs` |
+| `scripts/` | `services.mjs` (DB + browser launcher), `build-server.mjs` (bundle+obfuscate) |
 
 ## Not in the repo (kept private)
 - `server/.env` — the TextNow shared secret (the app runs without it; defaults are used)
 - License signing keys — live only on the owner's machine
+
+## Related projects
+- [GUI-Owl Agent](https://github.com/aiemployeesvip/gui-owl-agent): local AI that clicks and types on your desktop (used for text-message tasks).
+- [Bonsai Phone Engine](https://github.com/aiemployeesvip/bonsai-phone-engine): the TextNow text + call receptionist pipeline.
+- [Motion Studio](https://github.com/aiemployeesvip/motion-studio): 3D VTuber/animation studio with AI camera moves.
+
+## Licence
+GNU Affero General Public License v3.0; see `LICENSE`.
+

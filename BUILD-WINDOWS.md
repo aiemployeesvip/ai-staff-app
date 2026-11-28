@@ -1,17 +1,7 @@
 # Building the installer (.exe)
 
 This makes a single Windows installer that customers run. The code inside is bundled and
-obfuscated, and the app won't run without a license key you issue.
-
-## Issue license keys (on your computer only)
-Your signing keys live in `~/ai-staff-license-keys/` (private-key.pem must NEVER be shared or shipped).
-
-    node scripts/make-license.mjs --name "Customer Name" --email them@example.com
-    node scripts/make-license.mjs --name "30-day trial" --days 30
-    node scripts/make-license.mjs --name "One PC only" --machine <id shown in their app>
-
-Copy the printed key and send it to the customer. They paste it on the app's unlock screen.
-A fresh install also gets a 14-day free trial automatically (set LICENSE_REQUIRED=strict to turn that off).
+obfuscated (optional; the source is open anyway).
 
 ## Build the installer
 Run these on the OS you're building for (Windows for the .exe). Node 20+ required.
