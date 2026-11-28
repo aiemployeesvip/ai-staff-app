@@ -66,6 +66,11 @@ export const getTextnowStatus = () => (usingMockData ? wait({ captcha: false }) 
 export const getLicense = () => request('/license');
 export const activateLicense = (key) => request('/license/activate', { method: 'POST', body: { key } });
 export const getTextCommands = () => request('/textnow/commands');
+export const getTeach = () => request('/teach');
+export const startTeach = (site, caption) => request('/teach/start', { method: 'POST', body: { site, caption } });
+export const stopTeach = (discard = false) => request('/teach/stop', { method: 'POST', body: { discard } });
+export const getLessons = (site) => request(`/lessons${site ? `?site=${encodeURIComponent(site)}` : ''}`);
+export const learnFromLogs = () => request('/lessons/learn', { method: 'POST' });
 export const getSignins = () => request('/signins');
 export const openSignin = (id) => request('/signins/open', { method: 'POST', body: { id } });
 export const openTextnow = () => request('/textnow/open', { method: 'POST' });

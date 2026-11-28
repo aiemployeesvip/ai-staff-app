@@ -10,6 +10,7 @@ const SECTIONS = [
     { page: 'member', param: 'zoe', label: 'Multimedia Manager', icon: 'megaphone' },
     { page: 'member', param: 'remy', label: 'Multimedia Studio', icon: 'play' },
     { page: 'tasks', label: 'Calendar', icon: 'calendar', match: ['tasks', 'workspace'] },
+    { page: 'train', label: 'Train your AI', icon: 'star' },
   ] },
   { title: 'Setup', items: [
     { page: 'signins', label: 'Sign-ins', icon: 'check' },

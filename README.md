@@ -49,6 +49,18 @@ npm run app          # starts the database, the AI browser, the backend and the 
    Then text **help** to your TextNow number for the list of commands.
 4. Post something from the composer. It posts to every network you picked, out of sight.
 
+### Train your AI (no coding)
+Open **Train your AI** in the menu:
+1. Pick a site (Instagram, Facebook, X, TikTok, LinkedIn, YouTube).
+2. Press **Start** and make one post by hand in the AI's browser. The page shows each step as it sees it.
+3. Press **Done**. Your steps become a recording it replays, and a **lesson** goes into its memory.
+
+Every automatic post after that also becomes a lesson (what worked, or which step broke and why), and they're all listed on
+the same page. **Learn from past posts** turns your older logs into lessons too. Lessons are stored locally in
+`lessons/lessons.jsonl` and, when [Hindsight](https://github.com/vectorize-io/hindsight) is running on :8888, in its
+memory bank `bonsai-tasks`, where the Bonsai brain reads them before it works on a task. From the command line:
+`node server/agent/learn.js` learns from new logs, and `node server/agent/learn.js --list facebook` shows the lessons.
+
 ### Optional: the local AI (answers texts and calls, desktop tasks)
 Posting and message reading need **no AI**. For the AI receptionist and voice, set up the model servers from
 [Bonsai Phone Engine](https://github.com/aiemployeesvip/bonsai-phone-engine) (Bonsai brain :8082, voice :8083, ears :8084),

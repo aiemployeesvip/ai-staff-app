@@ -9,6 +9,8 @@
 //  Listens on 127.0.0.1 only. The web app reaches it through Vite's /api proxy.
 // ============================================================================
 import { findTool, listTools, deleteTool } from './agent/tools.js';
+import { startRecorder } from './agent/recorder.js';
+import { learnRecording, learnFromLogs, listLessons } from './agent/learn.js';
 import { startChatKeepAlive } from './agent/keepalive.js';
 import { readInbox, readNotifications, getSettings, saveSettings, startMessageForwarding, startNotificationForwarding, replyInstagram, replyDM, readThread, sendInThread, CHAT_APPS, REPLY_ALIASES, getLastForwarded, getLastForwardedFor, isAllowedSender } from './messages.js';
 import { createServer } from 'node:http';
@@ -534,6 +536,38 @@ route('POST', '/messages/settings', async ({ me, body }) => saveSettings(me.busi
 route('GET', '/messages/settings', async ({ me }) => getSettings(me.business._id));   // settings only (no inbox read)
 // Notifications: likes/comments/follows on the social accounts (Facebook, Instagram).
 route('GET', '/notifications', async ({ me }) => ({ ...(await readNotifications()), settings: await getSettings(me.business._id) }));
+
+// ---- Train your AI: you post once by hand while it watches; the steps become a recipe + a Hindsight lesson ----
+const TEACH_SITES = { instagram: 'https://www.instagram.com/', facebook: 'https://www.facebook.com/', x: 'https://x.com/compose/post',
+  tiktok: 'https://www.tiktok.com/upload', linkedin: 'https://www.linkedin.com/feed/', youtube: 'https://studio.youtube.com/' };
+let teaching = null;   // { site, rec, started, steps }
+route('GET', '/teach', async () => (teaching
+  ? { active: true, site: teaching.site, started: teaching.started, seen: teaching.seen.slice(-30) }
+  : { active: false, sites: Object.keys(TEACH_SITES) }));
+route('POST', '/teach/start', async ({ body }) => {
+  const site = String(body?.site || '').toLowerCase();
+  if (!TEACH_SITES[site]) throw new HttpError(400, 'Pick one of: ' + Object.keys(TEACH_SITES).join(', '));
+  if (teaching) throw new HttpError(409, `Already watching you post to ${teaching.site}. Stop that first.`);
+  const seen = [];
+  const rec = await startRecorder(site, { caption: String(body?.caption || ''), onEvent: (e) => {
+    const what = e.act === 'type' ? `typed "${String(e.text || '').slice(0, 40)}"` : e.act === 'upload' ? 'attached a file'
+      : e.act === 'key' ? `pressed ${e.key}` : e.act === 'signal' ? `the site said "${String(e.text || '').slice(0, 50)}"` : `clicked ${e.name ? `"${e.name}"` : `a ${e.role || 'spot'}`}`;
+    seen.push({ t: Date.now(), what });
+  } });
+  teaching = { site, rec, started: Date.now(), seen };
+  try { await openVisible(TEACH_SITES[site]); } catch { /* the AI browser may already be on the page */ }
+  return { ok: true, site };
+});
+route('POST', '/teach/stop', async ({ body }) => {
+  if (!teaching) throw new HttpError(400, 'Not recording.');
+  const { site, rec } = teaching; teaching = null;
+  const { recipe, rawFile } = await rec.stop();
+  if (body?.discard) return { ok: true, discarded: true };
+  const lesson = await learnRecording({ recipe, rawFile, events: rec.events });
+  return { ok: true, site, steps: recipe.steps.map((x) => x.desc), success: recipe.success, lesson: lesson.text, hindsight: lesson.hindsight };
+});
+route('GET', '/lessons', async ({ query }) => listLessons(query?.site || null, 60));
+route('POST', '/lessons/learn', async () => ({ learned: await learnFromLogs() }));
 
 route('GET', '/tools', async () => listTools().map(({ source, ...t }) => ({ ...t, steps: source?.planSteps?.length || undefined })));
 route('DELETE', '/tools/:name', async ({ params }) => ({ ok: deleteTool(params.name) }));

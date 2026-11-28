@@ -5,7 +5,7 @@
 // Then wait for the recorded success message (keeps waiting while the site says it's still working).
 // Everything is logged to DATA_DIR/agent-runs/<site>-replay-<time>/log.json and agent-runs/log.jsonl.
 import { noteToolRun } from './tools.js';
-import { recordRun } from '../memory.js';
+import { learnReplay } from './learn.js';
 import { readFileSync, mkdirSync, writeFileSync, appendFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DATA_DIR, RECIPE_DIR } from '../config.js';
@@ -234,7 +234,7 @@ export async function replay(page, recipe, vars, { log = () => {}, dryRun = fals
     } catch { /* */ }
     if (!dryRun) noteToolRun({ name: `post-to-${recipe.site}`, kind: 'recipe', site: recipe.site, params: ['caption', 'media'],
       description: `Post to ${recipe.site} (caption, plus a photo or video if given), replaying your recording`, source: { recipe: recipe.site } }, { ok, error, runDir });   // success -> tool
-    if (!dryRun) recordRun({ task: `post to ${recipe.site} from the recording`, site: recipe.site, ok, error, trail });   // task memory
+    if (!dryRun) learnReplay(runDir, { site: recipe.site, ok, error, trail }).catch(() => {});   // lesson -> Hindsight + lessons.jsonl
     return { ok, error, trail, runDir, owlCalls: owl };
   };
 

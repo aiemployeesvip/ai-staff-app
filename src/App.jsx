@@ -13,6 +13,7 @@ import Payments from './pages/Payments.jsx';
 import Login from './pages/Login.jsx';
 import Member from './pages/Member.jsx';
 import SignIns from './pages/SignIns.jsx';
+import TrainAI from './pages/TrainAI.jsx';
 import PhoneSetup from './pages/PhoneSetup.jsx';
 import AuditLog from './pages/AuditLog.jsx';
 
@@ -25,6 +26,7 @@ export const PAGES = {
   member: Member,
   signins: SignIns,
   phone: PhoneSetup,
+  train: TrainAI,
   audit: AuditLog,
 };
 
