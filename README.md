@@ -25,19 +25,40 @@ so your normal browser is untouched and you sign in to each site once.
 - **Text-message control** — text the app's number to post or reply (e.g. `Morgan "caption"`),
   and get new DMs / notifications forwarded to your phone. Texting runs through a free TextNow number.
 
-## Requirements
-- **Windows, macOS, or Linux**
-- **Node.js 20+** and **Google Chrome** (the installer's `.bat` files install these if missing)
-- ~500 MB free disk (the app downloads its own database on first run)
+## Install: everything you need
 
-## Run it (from source, for testing)
-```
+### Windows (easiest)
+1. Download **`ai-staff-windows.zip`** from the [Releases page](https://github.com/aiemployeesvip/ai-staff-app/releases) and unzip it (for example to `Documents\AI Staff`).
+2. Double-click **`Start AI Staff.bat`**. The first time, it installs **Node.js LTS** and **Google Chrome** with winget if they're missing
+   (say Yes to the prompts; if it installed Node, run the .bat again), then runs `npm install` (a few minutes).
+3. The first start also downloads the database (MongoDB, about 600 MB) into `%APPDATA%\ai-staff`. After that it starts in seconds.
+4. Three things open: a black window (leave it open; closing it stops the app), the **AI browser** (a separate Chrome with its own sign-ins), and the **AI Staff** window.
+
+### Linux / macOS
+```bash
+# needs Node.js 20+ (nodejs.org or nvm) and Google Chrome
+git clone https://github.com/aiemployeesvip/ai-staff-app && cd ai-staff-app
 npm install
-npm run app
+npm run app          # starts the database, the AI browser, the backend and the app window
 ```
-On Windows you can instead double-click **`Start AI Staff.bat`**.
-This starts the database, the AI browser, the backend, and the app window. First launch:
-open **Phone setup**, connect TextNow, then **Sign-ins** to log into your social accounts in the AI browser.
+
+### First-time setup inside the app
+1. Create your account in the app window.
+2. **Sign-ins:** click each network (Instagram, Facebook, X, TikTok, LinkedIn, YouTube) and log in once in the AI browser.
+3. **Phone setup:** open TextNow in the AI browser, sign in or sign up (free number), type that number in, and add your own cell number.
+   Then text **help** to your TextNow number for the list of commands.
+4. Post something from the composer. It posts to every network you picked, out of sight.
+
+### Optional: the local AI (answers texts and calls, desktop tasks)
+Posting and message reading need **no AI**. For the AI receptionist and voice, set up the model servers from
+[Bonsai Phone Engine](https://github.com/aiemployeesvip/bonsai-phone-engine) (Bonsai brain :8082, voice :8083, ears :8084),
+and for desktop tasks by text, [GUI-Owl Agent](https://github.com/aiemployeesvip/gui-owl-agent) (eyes :8081).
+AI Staff finds them on those ports automatically; change them in `server/.env` (see `server/.env.example`).
+
+### Requirements
+- Windows 10/11, macOS or Linux; 8 GB RAM is enough without the AI
+- Node.js 20+ and Google Chrome (the Windows .bat installs both)
+- About 1 GB of free disk (app + database); the optional AI needs about 9 GB more and an 8 GB NVIDIA GPU
 
 ## Build the installer (.exe / .dmg / AppImage)
 ```
@@ -56,9 +77,8 @@ See **`BUILD-WINDOWS.md`** for details. (The Windows installer build is configur
 | `desktop/` | The Electron app shell |
 | `scripts/` | `services.mjs` (DB + browser launcher), `build-server.mjs` (bundle+obfuscate) |
 
-## Not in the repo (kept private)
-- `server/.env` — the TextNow shared secret (the app runs without it; defaults are used)
-- License signing keys — live only on the owner's machine
+## Not in the repo
+- `server/.env`: your own settings (the app runs without it; defaults are used)
 
 ## Related projects
 - [GUI-Owl Agent](https://github.com/aiemployeesvip/gui-owl-agent): local AI that clicks and types on your desktop (used for text-message tasks).

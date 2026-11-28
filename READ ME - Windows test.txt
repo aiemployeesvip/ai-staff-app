@@ -8,12 +8,12 @@ TWO WAYS TO USE THIS FOLDER
 ============================================================
 A) TEST THE APP (what to do first):
    Double-click "Start AI Staff.bat".  Runs the app from source so we can test features.
-   It works free for 14 days, then the trial ends. No license key needed for testing.
+   It's free and open source (AGPL-3.0). No license key, no trial.
 
 B) BUILD THE INSTALLER (.exe) once testing looks good:
    Double-click "Build Installer.bat".  Makes the real installer in the "dist-installer" folder.
    See BUILD-WINDOWS.md for details. (This step hasn't been run on Windows yet, so if it stops,
-   send Aaron the last ~15 lines in the black window.)
+   open an issue on GitHub with the last ~15 lines in the black window.)
 
 1. Unzip this folder somewhere (for example Documents\AI Staff).
 2. Double-click "Start AI Staff.bat".
