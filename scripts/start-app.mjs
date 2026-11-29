@@ -59,7 +59,7 @@ if (process.platform === 'linux') {
   if (restricted && !ok) {
     const fix = `sudo chown root:root ${helper}\nsudo chmod 4755 ${helper}`;
     console.log(`✗ The desktop app can't start until its sandbox helper is set up. Run once in a terminal:\n${fix}`);
-    spawnSync('notify-send', ['-u', 'critical', '-i', join(ROOT, 'desktop/icon.png'), 'AI Staff needs a one-time setup',
+    spawnSync('notify-send', ['-u', 'critical', '-i', join(ROOT, 'desktop/icon.png'), 'Social Media Manager needs a one-time setup',
       `Open a terminal and run:\n${fix}\nThen click the icon again.`]);
     process.exit(1);
   }

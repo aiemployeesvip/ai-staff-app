@@ -1,4 +1,4 @@
-# AI Staff
+# Social Media Manager
 
 **A free AI team for small businesses.** Post to six social networks with one click, answer every DM from one inbox,
 and run it all by text message. You can also teach it how you post, just by doing it once.
@@ -32,7 +32,7 @@ and run it all by text message. You can also teach it how you post, just by doin
 
 | Windows | macOS | Linux |
 |---|---|---|
-| Download **`ai-staff-windows.zip`** from [Releases](https://github.com/aiemployeesvip/ai-staff-app/releases), unzip it, and double-click **`Start AI Staff.bat`** | Install [Node.js 20+](https://nodejs.org) and Chrome, download the repo (Code → Download ZIP, or `git clone`), and double-click **`Start AI Staff.command`** | `git clone https://github.com/aiemployeesvip/ai-staff-app && cd ai-staff-app && npm install && npm run app` |
+| Download **`social-media-manager-windows.zip`** from [Releases](https://github.com/aiemployeesvip/social-media-manager/releases), unzip it, and double-click **`Start Social Media Manager.bat`** | Install [Node.js 20+](https://nodejs.org) and Chrome, download the repo (Code → Download ZIP, or `git clone`), and double-click **`Start Social Media Manager.command`** | `git clone https://github.com/aiemployeesvip/social-media-manager && cd social-media-manager && npm install && npm run app` |
 
 - **Windows:** the first time, the `.bat` installs **Node.js** and **Google Chrome** with winget if they're missing. Say Yes;
   if it installed Node, run the `.bat` again.
@@ -40,7 +40,7 @@ and run it all by text message. You can also teach it how you post, just by doin
 - **Everyone:** the first start downloads the database (MongoDB, about 600 MB). After that it starts in seconds.
 
 Three things open: a terminal window (leave it open; closing it stops the app), the **AI browser** (a separate Chrome with
-its own sign-ins, so your normal browser is untouched), and the **AI Staff** window.
+its own sign-ins, so your normal browser is untouched), and the **Social Media Manager** window.
 
 **Just want to look around?** `npm run dev` with an empty `VITE_API_URL` opens it in **sample mode**: any email and password
 sign you in, and every page shows sample data (the screenshots here are from sample mode).
@@ -75,7 +75,7 @@ Command line: `node server/agent/learn.js` learns from new logs; `node server/ag
 Posting and message reading need **no AI**. To add the AI receptionist (texts and calls) and the voice, set up the model
 servers from [AI Phone Studio](https://github.com/aiemployeesvip/ai-phone-studio) (brain :8082, voice :8083, ears :8084).
 For desktop tasks by text, add [GUI-Owl Agent](https://github.com/aiemployeesvip/gui-owl-agent) (eyes :8081). Both have
-`setup_models.py` and `start_models.py` for Windows, macOS and Linux. AI Staff finds them on those ports automatically;
+`setup_models.py` and `start_models.py` for Windows, macOS and Linux. Social Media Manager finds them on those ports automatically;
 change them in `server/.env` (see `server/.env.example`).
 
 ## Requirements

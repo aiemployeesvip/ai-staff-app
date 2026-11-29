@@ -2,7 +2,7 @@
 
 Google **blocks sign-in inside embedded browsers** (our Site tabs, and anything built on
 Chromium automation — Electron, Puppeteer, Playwright, CEF). This is on purpose and can't be
-worked around with a user-agent change or a setting. So AI Staff signs into Google the way
+worked around with a user-agent change or a setting. So Social Media Manager signs into Google the way
 Google supports for desktop apps: it opens Google's real sign-in in your **normal browser**,
 then uses each service's **official API** (Calendar, Gmail, YouTube, Google Ads).
 
@@ -10,7 +10,7 @@ You create a free OAuth client once. No password is ever stored, and we never se
 
 ## 1. Create a Google Cloud project
 1. Go to <https://console.cloud.google.com/> and sign in.
-2. Top bar → project picker → **New Project** → name it (e.g. "AI Staff") → **Create**.
+2. Top bar → project picker → **New Project** → name it (e.g. "Social Media Manager") → **Create**.
 
 ## 2. Enable the APIs you'll use
 APIs & Services → **Library**, and enable each one you want:
@@ -39,7 +39,7 @@ APIs & Services → **Credentials** → **Create credentials** → **OAuth clien
 > client you do **not** register a redirect URI, and the client secret isn't truly secret —
 > PKCE is what protects the exchange.
 
-## 5. Give AI Staff the client id
+## 5. Give Social Media Manager the client id
 Pick one:
 
 **Environment variables** (simplest):

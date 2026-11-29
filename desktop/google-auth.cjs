@@ -79,10 +79,10 @@ const b64url = (buf) => buf.toString('base64').replace(/\+/g, '-').replace(/\//g
 
 // Small page shown in the user's browser after they finish, so they know to come back.
 function doneHtml(ok) {
-  return '<!doctype html><meta charset="utf-8"><title>AI Staff</title>'
+  return '<!doctype html><meta charset="utf-8"><title>Social Media Manager</title>'
     + '<body style="font:16px/1.6 system-ui,sans-serif;max-width:420px;margin:15vh auto;text-align:center;color:#16181D">'
     + (ok
-      ? '<h2 style="margin:0 0 8px">You\'re connected</h2><p>AI Staff can now use your Google services. You can close this tab and go back to the app.</p>'
+      ? '<h2 style="margin:0 0 8px">You\'re connected</h2><p>Social Media Manager can now use your Google services. You can close this tab and go back to the app.</p>'
       : '<h2 style="margin:0 0 8px">Sign-in didn\'t finish</h2><p>Close this tab and try Connect Google again in the app.</p>')
     + '</body>';
 }

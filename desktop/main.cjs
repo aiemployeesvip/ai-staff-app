@@ -1,5 +1,5 @@
 // ============================================================================
-//  AI Staff desktop app (Electron).   npm run desktop
+//  Social Media Manager desktop app (Electron).   npm run desktop
 //
 //  Opens the web app in its own window, and lets the Connected apps page show real
 //  site tabs (Instagram, Facebook, …) inside it. Each site keeps its own sign-in on
@@ -21,8 +21,10 @@ const googleApi = require('./google-api.cjs');
 // the web UI, so there's no dev server. In development it points at Vite (:5173).
 const PACKAGED = app.isPackaged;
 // Windows groups taskbar buttons by this ID. Without it, running from source shows up as "Electron"
-// (with its logo) instead of joining the pinned AI Staff shortcut. Same ID as build.appId (installer).
+// (with its logo) instead of joining the pinned Social Media Manager shortcut. Same ID as build.appId (installer).
 if (process.platform === 'win32') app.setAppUserModelId('vip.aiemployees.app');
+// Renamed from "AI Staff": keep using the old data folder so existing sign-ins and settings stay.
+app.setPath('userData', path.join(app.getPath('appData'), app.isPackaged ? 'AI Staff' : 'ai-staff-app'));
 const PORT = Number(process.env.PORT || 8787);
 const APP_URL = process.env.DESKTOP_URL || (PACKAGED ? `http://localhost:${PORT}` : 'http://localhost:5173');
 const appOrigin = new URL(APP_URL).origin;
@@ -62,7 +64,7 @@ async function startPackagedBackend(ui) {
     if (r && r.ok === false) problems.push(r.error);
   } catch (e) { console.error('browser', e); problems.push(`The AI browser didn't start: ${e.message}`); }
 
-  ui.status('Starting AI Staff…');
+  ui.status('Starting Social Media Manager…');
   const { spawn } = require('node:child_process');
   // The server's native deps (mongodb, playwright-core, …) are kept as real files (asarUnpack), so the
   // spawned Node process can require them via NODE_PATH.
@@ -73,7 +75,7 @@ async function startPackagedBackend(ui) {
   });
   serverProc.on('exit', (code) => { if (code) console.error('server exited with code', code); });
   for (let i = 0; i < 160 && !(await up(PORT)); i++) await new Promise((r) => setTimeout(r, 250));
-  if (!(await up(PORT))) problems.push('The AI Staff server didn’t start.');
+  if (!(await up(PORT))) problems.push('The Social Media Manager server didn’t start.');
   return problems;
 }
 
@@ -438,7 +440,7 @@ handle('sites:keepalive:set', (enabled) => { writeKeepalive({ ...readKeepalive()
 // ---------------------------------------------------------------- window
 function createWindow({ load = true } = {}) {
   win = new BrowserWindow({
-    width: 1440, height: 920, minWidth: 980, minHeight: 640, title: 'AI Staff', show: process.env.DESKTOP_HIDDEN !== '1',
+    width: 1440, height: 920, minWidth: 980, minHeight: 640, title: 'Social Media Manager', show: process.env.DESKTOP_HIDDEN !== '1',
     icon: path.join(__dirname, 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false },
   });
@@ -449,7 +451,7 @@ function createWindow({ load = true } = {}) {
     if (url && url.startsWith(appOrigin)) {
       win.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(`<body style="font:15px system-ui;padding:40px;color:#16181D;background:#F6F5F2">
         <h2>Can’t reach the app at ${APP_URL}</h2>` + (PACKAGED
-          ? `<p>The app’s background service isn’t running. Close AI Staff and open it again.</p></body>`
+          ? `<p>The app’s background service isn’t running. Close Social Media Manager and open it again.</p></body>`
           : `<p>Start it first in another terminal, then press Ctrl+R here:</p>
         <pre style="background:#fff;padding:12px;border-radius:8px">npm run dev</pre></body>`)));
     }
@@ -487,7 +489,7 @@ async function startPackaged() {
   try { problems = await startPackagedBackend(ui); } catch (e) { console.error('backend start:', e); problems = [e.message]; }
   const serverDown = problems.some((p) => p.includes('server'));
   if (serverDown) {
-    call('setError', 'AI Staff couldn’t start', [...problems, 'Check your internet connection, then close this window and open AI Staff again.']);
+    call('setError', 'Social Media Manager couldn’t start', [...problems, 'Check your internet connection, then close this window and open Social Media Manager again.']);
     return;
   }
   if (problems.length) console.error('startup problems:', problems);   // e.g. no Chrome: the app itself can still open
@@ -496,9 +498,9 @@ async function startPackaged() {
 }
 
 // Only one copy: clicking the launcher again just brings the open window to the front.
-// Exit code 3 tells scripts/start-app.mjs "another AI Staff window is open" (not a failed start).
+// Exit code 3 tells scripts/start-app.mjs "another Social Media Manager window is open" (not a failed start).
 if (!app.requestSingleInstanceLock()) {
-  console.log('AI Staff is already open; bringing that window to the front.');
+  console.log('Social Media Manager is already open; bringing that window to the front.');
   app.exit(3);
 } else {
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } });

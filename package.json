@@ -39,7 +39,7 @@
   },
   "build": {
     "appId": "vip.aiemployees.app",
-    "productName": "AI Staff",
+    "productName": "Social Media Manager",
     "copyright": "All rights reserved",
     "asar": true,
     "asarUnpack": [

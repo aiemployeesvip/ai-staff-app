@@ -1,8 +1,8 @@
 @echo off
-title Build AI Staff Installer
+title Build Social Media Manager Installer
 cd /d "%~dp0"
 echo ============================================================
-echo  Building the AI Staff Windows installer (.exe)
+echo  Building the Social Media Manager Windows installer (.exe)
 echo ============================================================
 
 where node >nul 2>nul

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ============================================================================
-//  AI Staff backend.   npm run server
+//  Social Media Manager backend.   npm run server
 //
 //  Live today:  sign-in (MongoDB), email (any IMAP/SMTP mailbox, incl. Gmail with an app
 //  password), Bonsai reading every email and drafting replies, GUI-Owl running computer
@@ -485,7 +485,7 @@ route('POST', '/textnow/start-watcher', async () => {
 route('POST', '/textnow/test', async ({ me }) => {
   const s = await getSettings(me.business._id);
   if (!s.forwardPhone) throw new HttpError(400, 'Add your phone number first.');
-  await queueText(s.forwardPhone, 'Test from AI Staff: texting works! Reply "help" to see what I can do.');
+  await queueText(s.forwardPhone, 'Test from Social Media Manager: texting works! Reply "help" to see what I can do.');
   return { ok: true, to: s.forwardPhone };
 });
 
@@ -858,6 +858,6 @@ if (USE_NODE_HELPER) startTextHelper({ handleText: handleTextnowText, takePendin
 startMessageForwarding(undefined, { log: (m) => console.log(m) });   // forward new chat messages to your phone
 startNotificationForwarding(undefined, { log: (m) => console.log(m) });   // forward new social notifications to your phone
 server.listen(config.port, config.host, async () => {
-  console.log(`AI Staff server on http://${config.host}:${config.port}`);
+  console.log(`Social Media Manager server on http://${config.host}:${config.port}`);
   console.log(`  MongoDB ${config.mongoUrl}/${config.mongoDb} · Bonsai ${(await bonsaiStatus()) ? 'online' : 'OFFLINE'} (${config.bonsaiUrl}) · GUI-Owl ${owlAvailable() ? 'found' : 'NOT FOUND'}`);
 });
